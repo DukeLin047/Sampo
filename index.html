@@ -2357,7 +2357,8 @@ function InventoryApp() {
   }
 
   useEffect(function () {
-    if (!currentUser) { return; }   // 庫存已關閉公開讀取，登入後才訂閱
+    if (authLoading) { return; }
+    if (!currentUser) { setLoading(false); return; }   // 未登入直接顯示登入表單，不要卡載入中
     var unsubscribe = DOC_REF.onSnapshot(
       function (doc) {
         if (doc.exists) {
@@ -2376,7 +2377,7 @@ function InventoryApp() {
       }
     );
     return function () { unsubscribe(); };
-  }, [currentUser]);
+  }, [currentUser, authLoading]);
 
   var categories = ["全部"].concat(CATEGORY_LIST);
 
@@ -2823,7 +2824,7 @@ function InventoryApp() {
   else if (tab === "管理") bodyContent = manageContent;
   else bodyContent = queryContent;
 
-  var needLoading = (tab === "管理") && loading;
+  var needLoading = (tab === "管理") && loading && (authLoading || currentUser);
 
   return h("div", { className: "app-container", style: { minHeight: "100vh", background: "#F2F4F8" } },
     header,
